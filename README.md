@@ -1,17 +1,28 @@
 # AgroScan
 
-**Precision Agriculture Disease Detection & Treatment Route Optimization**
+**Crop-stress mapping and route planning on a simulated farm**
 
-AgroScan is a deep learning-powered web application that detects crop diseases from multispectral satellite imagery, localizes affected areas at pixel level, and generates optimized treatment routes for autonomous spraying systems (drones and ground robots).
+AgroScan uses synthetic multispectral sequences to classify crop stress, locate affected pixels and compare five routing strategies. A Streamlit dashboard shows how the selection threshold changes the treatment map.
+
+> **Evaluation scope** — The farm is simulated within a bounding box near Thanjavur. The exported coordinates are for comparing algorithms. They have not been validated for navigation, spraying or flight.
+
+```mermaid
+flowchart LR
+  A[Synthetic observations] --> B[ConvLSTM model]
+  B --> C[Stress class]
+  B --> D[Pixel mask]
+  D --> E[Five route planners]
+  E --> F[Simulated waypoint CSV]
+```
 
 ---
 
 ## Features
 
-- **Temporal Disease Detection** — ConvLSTM2D model analyzes 12-day time-series data to classify three disease types: Pest Attack, Overwatering, and Water Stress
+- **Temporal Disease Detection** — ConvLSTM2D model analyzes 12 time steps to classify three simulated stress types: Pest Attack, Overwatering, and Water Stress
 - **Pixel-Level Localization** — Multi-task segmentation head produces a disease probability map for precise spray targeting
 - **5-Algorithm Route Optimization** — Benchmarks Direct A\*, MST + A\*, TSP (nearest-neighbor), Dijkstra, and Simulated Annealing; selects the most efficient path automatically
-- **GPS Waypoint Export** — Converts pixel coordinates to real-world GPS coordinates and exports a drone-ready CSV
+- **GPS waypoint export** — Export GPS-formatted waypoints for the simulated farm.
 - **Interactive Dashboard** — Streamlit UI with live heatmaps, algorithm comparison metrics, and downloadable reports
 
 ---
@@ -78,7 +89,7 @@ The app opens at `http://localhost:8501` in your browser.
 2. Use the **sidebar** to set a random seed, choose a spray threshold percentile (80–98%), and toggle visualizations
 3. Click **Run Farm Analysis** — the app simulates a 4×4 plot farm, runs inference on each plot, and displays results
 4. Review the **disease heatmap**, **stress classification grid**, and **algorithm comparison table**
-5. Download the **GPS waypoint CSV** for direct upload to your drone or spraying robot
+5. Download the waypoint CSV and compare the coordinates with the route overlay in the simulation.
 
 ---
 
@@ -134,7 +145,7 @@ All algorithms share the same A\* cost map (1 − disease probability), so high-
 
 ## GPS Output
 
-The farm bounding box is mapped to a region near **Thanjavur, Tamil Nadu, India**:
+The simulated farm bounding box is mapped to a region near **Thanjavur, Tamil Nadu, India**:
 
 | Parameter | Value |
 |---|---|
@@ -226,9 +237,9 @@ python full_farm_inference.py
               ┌─────────────┴───────────────┐
               ▼                             ▼
 ┌─────────────────────────┐   ┌────────────────────────────────┐
-│   DASHBOARD OUTPUTS     │   │    AUTONOMOUS SYSTEM OUTPUT    │
+│   DASHBOARD OUTPUTS     │   │    SIMULATION OUTPUT           │
 │  • Disease heatmap      │   │   CSV with GPS waypoints       │
-│  • Spray route overlay  │   │   → Drone / spraying robot     │
+│  • Spray route overlay  │   │   → Simulation review          │
 │  • Stress class grid    │   │     mission planning           │
 │  • Algorithm metrics    │   └────────────────────────────────┘
 │  • Per-plot GPS report  │
@@ -245,4 +256,4 @@ This project is for academic and research purposes.
 
 ## Author
 
-**Jumana Baharul** 
+**Jumana Baharul**
